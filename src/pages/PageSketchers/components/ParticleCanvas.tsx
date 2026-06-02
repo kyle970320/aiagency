@@ -460,19 +460,33 @@ const ParticleCanvas = ({
     const raycaster = new THREE.Raycaster();
     const intersectionPoint = new THREE.Vector3();
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const handleMouseMove = (event: MouseEvent) => {
+    let isPointerInside = false;
+
+    const handlePointerMove = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
-      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      const clampedX = THREE.MathUtils.clamp(
+        event.clientX,
+        rect.left,
+        rect.right,
+      );
+      const clampedY = THREE.MathUtils.clamp(
+        event.clientY,
+        rect.top,
+        rect.bottom,
+      );
+      const x = ((clampedX - rect.left) / rect.width) * 2 - 1;
+      const y = -((clampedY - rect.top) / rect.height) * 2 + 1;
+      isPointerInside = true;
       mouseNDC.set(x, y);
     };
 
-    const handleMouseLeave = () => {
+    const handlePointerLeave = () => {
+      isPointerInside = false;
       mouseNDC.set(0, 0);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    container.addEventListener("mouseleave", handleMouseLeave);
+    container.addEventListener("pointermove", handlePointerMove);
+    container.addEventListener("pointerleave", handlePointerLeave);
 
     // Animation loop
     const clock = new THREE.Clock();
@@ -488,8 +502,8 @@ const ParticleCanvas = ({
       lastTime = elapsed;
 
       // ====== 🟣 마우스 속도 계산 ======
-      const dx = mouseNDC.x - prevMouseNDC.x;
-      const dy = mouseNDC.y - prevMouseNDC.y;
+      const dx = isPointerInside ? mouseNDC.x - prevMouseNDC.x : 0;
+      const dy = isPointerInside ? mouseNDC.y - prevMouseNDC.y : 0;
       let instVel = 0;
       if (dt > 0) {
         instVel = Math.sqrt(dx * dx + dy * dy) / dt;
@@ -584,8 +598,8 @@ const ParticleCanvas = ({
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      container.removeEventListener("mouseleave", handleMouseLeave);
+      container.removeEventListener("pointermove", handlePointerMove);
+      container.removeEventListener("pointerleave", handlePointerLeave);
 
       particleGeometry.dispose();
       renderMaterial.dispose();
