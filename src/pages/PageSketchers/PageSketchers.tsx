@@ -1,14 +1,42 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import builderImage from "../../assets/talents/builder.png";
 import chatbotImage from "../../assets/talents/chatbot.png";
 import crawlerImage from "../../assets/talents/crawler.png";
 import dashboardImage from "../../assets/talents/dashboard.png";
 import designerImage from "../../assets/talents/designer.png";
 import mobileImage from "../../assets/talents/mobile.png";
+import kioskImage from "../../assets/portfolio/kiosk/kiosk.png";
+import kioskWave1 from "../../assets/portfolio/kiosk/kiosk-wave-1.png";
+import kioskWave2 from "../../assets/portfolio/kiosk/kiosk-wave-2.png";
+import kioskWave3 from "../../assets/portfolio/kiosk/kiosk-wave-3.png";
+import contest1 from "../../assets/portfolio/contest/contest-1.png";
+import contest2 from "../../assets/portfolio/contest/contest-2.png";
+import contest3 from "../../assets/portfolio/contest/contest-3.png";
+import contest4 from "../../assets/portfolio/contest/contest-4.png";
+import webBuilder1 from "../../assets/portfolio/webBuilder/webBuilder-1.png";
+import webBuilder2 from "../../assets/portfolio/webBuilder/webBuilder-2.png";
+import webBuilder3 from "../../assets/portfolio/webBuilder/webBuilder-3.png";
+import webBuilder4 from "../../assets/portfolio/webBuilder/webBuilder-4.png";
+import food1 from "../../assets/portfolio/food/food-1.png";
+import food2 from "../../assets/portfolio/food/food-2.png";
+import food3 from "../../assets/portfolio/food/food-3.png";
+import food4 from "../../assets/portfolio/food/food-4.png";
+import pageSketchersLogo from "../../assets/page_sketchers_logo.png";
 import HeroSection from "./components/HeroSection";
 import ParticleCanvas from "./components/ParticleCanvas";
 import ParticleReverseCanvas from "./components/ParticleReverseCanvas";
 import "./PageSketchers.css";
+
+const kioskWaveFrames = [kioskWave1, kioskWave2, kioskWave3];
+const contestWaveFrames = [contest2, contest3, contest4];
+const webBuilderWaveFrames = [webBuilder2, webBuilder3, webBuilder4];
+const foodWaveFrames = [food2, food3, food4];
 
 type Talent = {
   accent: string;
@@ -27,8 +55,8 @@ type CaseStudy = {
   title: string;
   description: string;
   tags: string[];
-  label: string;
-  mockup: ReactNode;
+  label?: string;
+  mockup: (isHovered: boolean) => ReactNode;
   thumbStyle?: CSSProperties;
 };
 
@@ -90,7 +118,7 @@ const talents: Talent[] = [
     role: "iOS & Android",
     description:
       "한 번의 의뢰로 iOS·Android 양쪽 빌드. 스토어 등록까지 도와드려요.",
-    tags: ["#Flutter", "#푸시알림", "#앱스토어"],
+    tags: ["#RN", "#푸시알림", "#앱스토어"],
     id: "No. 005 · PGSK",
   },
   {
@@ -116,6 +144,7 @@ const pricePlans: PricePlan[] = [
       "간단한 자동화 스크립트 1건",
       "모바일 반응형 / SEO 기본 셋업",
       "전달 후 7일간 무상 수정",
+      "전달 후 50일간 유지보수",
     ],
     cta: "의뢰 시작",
   },
@@ -132,7 +161,7 @@ const pricePlans: PricePlan[] = [
       "실시간 데이터 대시보드",
       "AI 챗봇 / 사내 자동화 도구",
       "스테이징 환경 + 배포 자동화",
-      "전달 후 30일간 유지보수",
+      "전달 후 100일간 유지보수",
     ],
     cta: "의뢰 시작",
   },
@@ -187,49 +216,73 @@ const faqs = [
 const cases: CaseStudy[] = [
   {
     size: "lg",
-    client: "소담 F&B",
-    meta: ["매출 대시보드", "9일"],
-    title: "전국 12개 매장의 매출을 한 화면에서.",
+    client: "SK AX",
+    meta: ["카지노 키오스크 운영", "연간 SM 계약"],
+    title: "SK AX와 연간 계약까지",
     description:
-      "POS 데이터를 자동 수집해 점장이 매일 아침 매장별/메뉴별 매출과 재고 회전율을 한눈에 볼 수 있는 운영 대시보드를 만들었습니다.",
-    tags: ["대시보드", "실시간", "Slack 알림"],
-    label: "/dashboard — analytics view",
-    mockup: <WindowMockup />,
+      "설립 6개월, 5명짜리 팀이 카지노 워커힐 키오스크 운영 이슈를 맡아 작은 대응과 꾸준한 리포트로 신뢰를 쌓았고, 결국 SK AX의 연간 SM 계약으로 이어졌습니다.",
+    tags: ["SM 운영", "온콜 대응", "정기 리포트"],
+    mockup: (isHovered) => (
+      <ImageMockup
+        src={kioskImage}
+        alt="카지노 키오스크 화면"
+        waveFrames={kioskWaveFrames}
+        isHovered={isHovered}
+      />
+    ),
   },
   {
     size: "sm",
-    client: "루픽 셀렉트",
-    meta: ["AI 상담 챗봇"],
-    title: "상담 인원 80% 줄인 챗봇.",
+    client: "비즈니스",
+    meta: ["예비 창업 패키지", "초기 창업 패키지"],
+    title: "예비 창업자에서 딥테크 창업자로",
     description:
-      "자사몰 FAQ, 주문 데이터, 환불 정책을 학습한 챗봇이 1차 응대를 처리합니다.",
+      "예비 창업 패키지로 아이디어를 검증하고, 초기 창업 패키지로 기술 PoC와 사업화 전략을 구체화해 딥테크 창업의 출발점을 만들었습니다.",
     tags: ["LLM", "RAG"],
-    label: "/chat — support assistant",
-    mockup: <ChatMockup />,
+    mockup: (isHovered) => (
+      <ImageMockup
+        src={contest1}
+        alt="예비 창업자에서 딥테크 창업자로 이어지는 포트폴리오 이미지"
+        waveFrames={contestWaveFrames}
+        isHovered={isHovered}
+      />
+    ),
   },
   {
     size: "md",
-    client: "스트레치존",
-    meta: ["예약 모바일 앱", "14일"],
-    title: "동네 필라테스 스튜디오의 첫 앱.",
+    client: "데이터 스케쳐스",
+    meta: ["D-SKET"],
+    title: "누구나 쉽게 접근하는 나만의 웹사이트",
     description:
-      "수업 예약, 회원권 관리, 출석 체크를 하나의 앱으로 묶었습니다. 스토어 등록과 푸시까지 한 번에.",
-    tags: ["Flutter", "결제", "예약"],
-    label: "iOS/Android — class booking",
+      "굳이 돈 쓰시지 않아도 간단한 웹사이트 정도는 바로 만드실 수 있어요",
+    tags: ["웹사이트", "결제", "공유"],
     thumbStyle: { background: "#ECECEC" },
-    mockup: <MobileMockup />,
+    mockup: (isHovered) => (
+      <ImageMockup
+        src={webBuilder1}
+        alt="웹 빌더 포트폴리오 이미지"
+        waveFrames={webBuilderWaveFrames}
+        isHovered={isHovered}
+      />
+    ),
   },
   {
     size: "md",
-    client: "민들레 사회적협동조합",
-    meta: ["모금 랜딩페이지", "4일"],
-    title: "2주 만에 1억 모금된 캠페인 페이지.",
+    client: "태승푸드",
+    meta: ["회사 홈페이지", "브랜딩"],
+    title: "기획부터 브랜딩까지, End To End",
     description:
       "스토리텔링 중심 1페이지 사이트와 결제 위젯, 메일 발송 자동화까지 한 번에 셋업했습니다.",
-    tags: ["랜딩", "결제", "SEO"],
-    label: "landing — fundraising page",
+    tags: ["랜딩", "SEO", "문의하기"],
     thumbStyle: { background: "#E8E8E8" },
-    mockup: <WindowMockup compact />,
+    mockup: (isHovered) => (
+      <ImageMockup
+        src={food1}
+        alt="푸드 비즈니스 포트폴리오 이미지"
+        waveFrames={foodWaveFrames}
+        isHovered={isHovered}
+      />
+    ),
   },
 ];
 
@@ -323,8 +376,7 @@ function Nav() {
   return (
     <nav className="nav" id="nav">
       <a href="#" className="brand">
-        <span className="b1">페이지</span>
-        <span className="b2">스케쳐스</span>
+        <img src={pageSketchersLogo} alt="페이지 스케쳐스" />
       </a>
       <div className="nav-links">
         <a href="#how">어떻게 쓰나요</a>
@@ -544,12 +596,18 @@ function CasesSection() {
 }
 
 function CaseCard({ caseStudy }: { caseStudy: CaseStudy }) {
+  const [isHovered, setIsHovered] = useState(false);
+
   return (
-    <article className={`case size-${caseStudy.size} reveal`}>
+    <article
+      className={`case size-${caseStudy.size} reveal`}
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => setIsHovered(false)}
+    >
       <div className="case-thumb" style={caseStudy.thumbStyle}>
         <div className="placeholder-stripe" />
-        {caseStudy.mockup}
-        <span className="ph-label">{caseStudy.label}</span>
+        {caseStudy.mockup(isHovered)}
+        {caseStudy.label && <span className="ph-label">{caseStudy.label}</span>}
       </div>
       <div className="case-meta">
         <span className="client">{caseStudy.client}</span>
@@ -571,79 +629,81 @@ function CaseCard({ caseStudy }: { caseStudy: CaseStudy }) {
   );
 }
 
-function WindowMockup({ compact = false }: { compact?: boolean }) {
+function ImageMockup({
+  src,
+  alt,
+  waveFrames,
+  isHovered = false,
+}: {
+  src: string;
+  alt: string;
+  waveFrames?: string[];
+  isHovered?: boolean;
+}) {
+  const [activeFrame, setActiveFrame] = useState(-1);
+  const hasPlayedRef = useRef(false);
+  const waveTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      waveTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, []);
+
+  const setFrame = (frame: number) => {
+    setActiveFrame(frame);
+  };
+
+  const clearWaveTimers = () => {
+    waveTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    waveTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    if (!waveFrames) return;
+    clearWaveTimers();
+
+    if (!isHovered) {
+      if (!hasPlayedRef.current) return;
+
+      const frames = waveFrames.map((_, index) => index).reverse();
+      frames.forEach((frame, index) => {
+        waveTimersRef.current.push(
+          window.setTimeout(() => setFrame(frame), index * 50)
+        );
+      });
+      waveTimersRef.current.push(
+        window.setTimeout(() => setFrame(-1), frames.length * 50)
+      );
+      return;
+    }
+
+    hasPlayedRef.current = true;
+    waveFrames.forEach((_, index) => {
+      waveTimersRef.current.push(
+        window.setTimeout(() => setFrame(index), index * 50)
+      );
+    });
+  }, [isHovered, waveFrames]);
+
   return (
     <div
-      className="case-mock-window"
-      style={compact ? { inset: 30 } : undefined}
+      className={`case-mock-image${waveFrames ? " has-wave" : ""}${
+        activeFrame >= 0 ? " is-animating" : ""
+      }`}
     >
-      <div className="bar">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="body">
-        <div
-          className="l t"
-          style={compact ? { background: "var(--orange)" } : undefined}
+      <img className="mock-image-frame base-frame" src={src} alt={alt} />
+      {waveFrames?.map((frame, index) => (
+        <img
+          aria-hidden="true"
+          alt=""
+          className={`mock-image-frame wave-frame${
+            activeFrame === index ? " is-active" : ""
+          }`}
+          key={frame}
+          src={frame}
         />
-        {compact ? (
-          <>
-            <div className="l l" />
-            <div className="l m" />
-            <div className="row portfolio-row">
-              <div className="cell" />
-              <div className="cell accent-cell" />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="l m dashboard-line" />
-            <div className="row">
-              <div className="cell on" />
-              <div className="cell" />
-              <div className="cell" />
-            </div>
-            <div className="row">
-              <div className="cell" />
-              <div className="cell" />
-            </div>
-            <div className="l o" />
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ChatMockup() {
-  return (
-    <div className="case-mock-chat">
-      <div className="msg you">반품 신청 어떻게 해요?</div>
-      <div className="msg bot">주문번호 알려주시면 바로 도와드릴게요 🙂</div>
-      <div className="msg you">20240412-A91</div>
-      <div className="typing">
-        <i />
-        <i />
-        <i />
-      </div>
-    </div>
-  );
-}
-
-function MobileMockup() {
-  return (
-    <div className="case-mock-mobile">
-      <div className="screen">
-        <div className="nav">
-          <i className="on" />
-          <i />
-          <i />
-        </div>
-        <div className="card hi" />
-        <div className="card" />
-        <div className="card" />
-      </div>
+      ))}
     </div>
   );
 }
@@ -690,9 +750,7 @@ function WhySection() {
 
         <div className="stats reveal">
           <Stat value="7.4" unit="일" label="평균 1차 산출물 전달" />
-          <Stat value="240" unit="+" label="진행 중·완료 프로젝트" />
-          <Stat value="98" unit="%" label="고객 재의뢰율" />
-          <Stat value="1/3" label="기존 외주 대비 비용" />
+          <Stat value="1/N" label="기존 외주 대비 비용" />
         </div>
 
         <div className="why-grid reveal">
@@ -851,8 +909,7 @@ function Footer() {
       <div className="foot">
         <div className="col brand-col">
           <span className="brand">
-            <span className="b1">페이지</span>
-            <span className="b2">스케쳐스</span>
+            <img src={pageSketchersLogo} alt="페이지 스케쳐스" />
           </span>
           <p>
             AI 팀과 사람 엔지니어가 함께 만드는, 빠르고 정직한 외주 에이전시.
@@ -870,29 +927,23 @@ function Footer() {
         <FooterColumn
           title="회사"
           links={[
-            ["소개", "#"],
-            ["블로그", "#"],
-            ["채용", "#"],
-            ["언론보도", "#"],
+            ["소개", "https://data-sketchers.com/about"],
+            ["블로그", "https://data-sketchers.com/blog"],
+            ["고객사", "https://data-sketchers.com/clients"],
+            ["제품군", "https://data-sketchers.com/products/webbuilder"],
           ]}
         />
         <FooterColumn
           title="연락처"
           links={[
-            ["hi@pagesketchers.kr", "mailto:hi@pagesketchers.kr"],
-            ["카카오톡 채널", "#"],
-            ["평일 10–19시", "#"],
+            ["mk.park@data-sketchers.com", "mailto:mk.park@data-sketchers.com"],
           ]}
         />
       </div>
       <div className="foot-bottom">
         <span>
-          © 2026 페이지 스케쳐스 주식회사 · 서울 성동구 성수일로 12 · 사업자
-          123-45-67890
-        </span>
-        <span className="links">
-          <a href="#">이용약관</a>
-          <a href="#">개인정보처리방침</a>
+          © 2026 데이터 스케쳐스 주식회사 · 서울 성동구 성수일로 12 · 사업자
+          349-81-03411
         </span>
       </div>
     </footer>
