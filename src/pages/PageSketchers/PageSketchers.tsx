@@ -23,10 +23,12 @@ import webBuilder1 from "../../assets/portfolio/webBuilder/webBuilder-1.png";
 import webBuilder2 from "../../assets/portfolio/webBuilder/webBuilder-2.png";
 import webBuilder3 from "../../assets/portfolio/webBuilder/webBuilder-3.png";
 import webBuilder4 from "../../assets/portfolio/webBuilder/webBuilder-4.png";
-import food1 from "../../assets/portfolio/food/food-1.png";
-import food2 from "../../assets/portfolio/food/food-2.png";
-import food3 from "../../assets/portfolio/food/food-3.png";
-import food4 from "../../assets/portfolio/food/food-4.png";
+import overnight1 from "../../assets/portfolio/overnight/overnight-1.png";
+import overnight2 from "../../assets/portfolio/overnight/overnight-2.png";
+import overnight3 from "../../assets/portfolio/overnight/overnight-3.png";
+import overnight4 from "../../assets/portfolio/overnight/overnight-4.png";
+import overnight5 from "../../assets/portfolio/overnight/overnight-5.png";
+import overnight6 from "../../assets/portfolio/overnight/overnight-6.png";
 import pageSketchersLogo from "../../assets/page_sketchers_logo.png";
 import HeroSection from "./components/HeroSection";
 import ParticleCanvas from "./components/ParticleCanvas";
@@ -36,7 +38,13 @@ import "./PageSketchers.css";
 const kioskWaveFrames = [kioskWave1, kioskWave2, kioskWave3];
 const contestWaveFrames = [contest2, contest3, contest4];
 const webBuilderWaveFrames = [webBuilder2, webBuilder3, webBuilder4];
-const foodWaveFrames = [food2, food3, food4];
+const overnightWaveFrames = [
+  overnight2,
+  overnight3,
+  overnight4,
+  overnight5,
+  overnight6,
+];
 
 type Talent = {
   accent: string;
@@ -268,18 +276,19 @@ const cases: CaseStudy[] = [
   },
   {
     size: "md",
-    client: "태승푸드",
-    meta: ["회사 홈페이지", "브랜딩"],
-    title: "기획부터 브랜딩까지, End To End",
+    client: "청년창업마루",
+    meta: ["오버나이트"],
+    title: "원터치로 불편함을 해소한 어플 - 오버나이트",
     description:
-      "스토리텔링 중심 1페이지 사이트와 결제 위젯, 메일 발송 자동화까지 한 번에 셋업했습니다.",
-    tags: ["랜딩", "SEO", "문의하기"],
+      "매일매일 작성해야 하는 불편한 구글 폼을 원터치로 해결했습니다",
+    tags: ["어플", "웹앱", "구글폼 연동"],
     thumbStyle: { background: "#E8E8E8" },
     mockup: (isHovered) => (
       <ImageMockup
-        src={food1}
-        alt="푸드 비즈니스 포트폴리오 이미지"
-        waveFrames={foodWaveFrames}
+        src={overnight1}
+        alt="오버나이트 이미지"
+        waveFrames={overnightWaveFrames}
+        frameInterval={30}
         isHovered={isHovered}
       />
     ),
@@ -380,12 +389,12 @@ function Nav() {
       </a>
       <div className="nav-links">
         <a href="#how">어떻게 쓰나요</a>
-        <a href="#talent">재능 둘러보기</a>
-        <a href="#about">소개</a>
+        <a href="#talent">동료 둘러보기</a>
+        <a href="#pricing">요금</a>
       </div>
       <div className="nav-right">
         <button className="pill" type="button">
-          무료로 시작하기
+          상담받기
         </button>
       </div>
     </nav>
@@ -578,11 +587,11 @@ function CasesSection() {
               만든 것들
             </h2>
           </div>
-          <div className="right">
+          {/* <div className="right">
             <a className="pill ghost" href="#">
               전체 포트폴리오 보기 →
             </a>
-          </div>
+          </div> */}
         </div>
 
         <div className="case-grid">
@@ -633,11 +642,13 @@ function ImageMockup({
   src,
   alt,
   waveFrames,
+  frameInterval = 50,
   isHovered = false,
 }: {
   src: string;
   alt: string;
   waveFrames?: string[];
+  frameInterval?: number;
   isHovered?: boolean;
 }) {
   const [activeFrame, setActiveFrame] = useState(-1);
@@ -669,11 +680,11 @@ function ImageMockup({
       const frames = waveFrames.map((_, index) => index).reverse();
       frames.forEach((frame, index) => {
         waveTimersRef.current.push(
-          window.setTimeout(() => setFrame(frame), index * 50)
+          window.setTimeout(() => setFrame(frame), index * frameInterval)
         );
       });
       waveTimersRef.current.push(
-        window.setTimeout(() => setFrame(-1), frames.length * 50)
+        window.setTimeout(() => setFrame(-1), frames.length * frameInterval)
       );
       return;
     }
@@ -681,10 +692,10 @@ function ImageMockup({
     hasPlayedRef.current = true;
     waveFrames.forEach((_, index) => {
       waveTimersRef.current.push(
-        window.setTimeout(() => setFrame(index), index * 50)
+        window.setTimeout(() => setFrame(index), index * frameInterval)
       );
     });
-  }, [isHovered, waveFrames]);
+  }, [frameInterval, isHovered, waveFrames]);
 
   return (
     <div
@@ -718,12 +729,12 @@ function WhySection() {
     [
       "✓",
       "사람이 모든 줄을 검수합니다",
-      "페이지 스케쳐스의 엔지니어가 모든 코드를 리뷰하고 손봐요. AI가 빠르게 짜고, 사람이 끝까지 다듬는 방식입니다.",
+      "페이지 스케쳐스의 엔지니어가 직접 리뷰해요. AI만 믿지 않고, 사람이 끝까지 다듬는 방식입니다.",
     ],
     [
       "↗",
       "코드와 디자인 모두 당신 것",
-      "전달 직후 깃허브와 디자인 파일을 통째로 이전해 드려요. 이후에 누가 이어가도 부담 없어요.",
+      "전달 직후 모든 파일을 통째로 이전해 드려요. 이후에 누가 이어가도 부담 없어요.",
     ],
     [
       "₩",
@@ -750,7 +761,7 @@ function WhySection() {
 
         <div className="stats reveal">
           <Stat value="7.4" unit="일" label="평균 1차 산출물 전달" />
-          <Stat value="1/N" label="기존 외주 대비 비용" />
+          <Stat value="1 / N" label="기존 외주 대비 비용" />
         </div>
 
         <div className="why-grid reveal">
@@ -919,7 +930,7 @@ function Footer() {
           title="서비스"
           links={[
             ["어떻게 쓰나요", "#how"],
-            ["재능 둘러보기", "#talent"],
+            ["동료 둘러보기", "#talent"],
             ["포트폴리오", "#cases"],
             ["요금", "#pricing"],
           ]}
@@ -963,7 +974,9 @@ function FooterColumn({
       <ul>
         {links.map(([label, href]) => (
           <li key={label}>
-            <a href={href}>{label}</a>
+            <a href={href} target="_blank">
+              {label}
+            </a>
           </li>
         ))}
       </ul>

@@ -34,8 +34,9 @@ function HeroSection() {
             <span className="hero-section__line--sub">
               당신의{" "}
               <span className="hero-section__word-wrap">
-                <span className="hero-section__word">모든 컨텐츠가</span>
+                <span className="hero-section__word">모든 컨텐츠</span>
               </span>
+              가
             </span>
             <span className="hero-section__line hero-section__line--sub">
               더 빛날 수 있도록
