@@ -642,7 +642,7 @@ function ImageMockup({
   src,
   alt,
   waveFrames,
-  frameInterval = 50,
+  frameInterval = 45,
   isHovered = false,
 }: {
   src: string;
