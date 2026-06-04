@@ -792,6 +792,9 @@ h2.section-title {
   flex-direction: column;
   gap: 22px;
 }
+.case.is-clickable {
+  cursor: pointer;
+}
 .case:hover {
   transform: translateY(-6px);
   box-shadow: 0 30px 50px -28px rgba(20, 15, 5, 0.2);
@@ -1137,6 +1140,9 @@ h2.section-title {
   transform: rotate(-45deg) translateY(-2px);
 }
 .price-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid var(--ink);
   background: transparent;
   color: var(--ink);

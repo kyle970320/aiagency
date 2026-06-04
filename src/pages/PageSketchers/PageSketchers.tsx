@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import builderImage from "../../assets/talents/builder.png";
@@ -45,6 +46,8 @@ const overnightWaveFrames = [
   overnight5,
   overnight6,
 ];
+const requestFormUrl =
+  "https://docs.google.com/forms/d/e/1FAIpQLSdwCqDDpZAP6NikaXRagMDjIn2KU0pFBgtd59SpRVmD26KB8Q/viewform?usp=publish-editor";
 
 type Talent = {
   accent: string;
@@ -64,6 +67,7 @@ type CaseStudy = {
   description: string;
   tags: string[];
   label?: string;
+  clickUrl?: string;
   mockup: (isHovered: boolean) => ReactNode;
   thumbStyle?: CSSProperties;
 };
@@ -230,6 +234,7 @@ const cases: CaseStudy[] = [
     description:
       "설립 6개월, 5명짜리 팀이 카지노 워커힐 키오스크 운영 이슈를 맡아 작은 대응과 꾸준한 리포트로 신뢰를 쌓았고, 결국 SK AX의 연간 SM 계약으로 이어졌습니다.",
     tags: ["SM 운영", "온콜 대응", "정기 리포트"],
+    clickUrl: "https://data-sketchers.com/blog/sk-ax-contract",
     mockup: (isHovered) => (
       <ImageMockup
         src={kioskImage}
@@ -247,6 +252,7 @@ const cases: CaseStudy[] = [
     description:
       "예비 창업 패키지로 아이디어를 검증하고, 초기 창업 패키지로 기술 PoC와 사업화 전략을 구체화해 딥테크 창업의 출발점을 만들었습니다.",
     tags: ["LLM", "RAG"],
+    clickUrl: "https://data-sketchers.com/about#history",
     mockup: (isHovered) => (
       <ImageMockup
         src={contest1}
@@ -283,6 +289,7 @@ const cases: CaseStudy[] = [
       "매일매일 작성해야 하는 불편한 구글 폼을 원터치로 해결했습니다",
     tags: ["어플", "웹앱", "구글폼 연동"],
     thumbStyle: { background: "#E8E8E8" },
+    clickUrl: "https://data-sketchers.com/blog/overtime-management-system",
     mockup: (isHovered) => (
       <ImageMockup
         src={overnight1}
@@ -384,18 +391,23 @@ function usePageInteractions() {
 function Nav() {
   return (
     <nav className="nav" id="nav">
-      <a href="#" className="brand">
+      <span className="brand">
         <img src={pageSketchersLogo} alt="페이지 스케쳐스" />
-      </a>
+      </span>
       <div className="nav-links">
         <a href="#how">어떻게 쓰나요</a>
         <a href="#talent">동료 둘러보기</a>
         <a href="#pricing">요금</a>
       </div>
       <div className="nav-right">
-        <button className="pill" type="button">
-          상담받기
-        </button>
+        <a
+          className="pill"
+          href={requestFormUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          의뢰하기
+        </a>
       </div>
     </nav>
   );
@@ -606,12 +618,32 @@ function CasesSection() {
 
 function CaseCard({ caseStudy }: { caseStudy: CaseStudy }) {
   const [isHovered, setIsHovered] = useState(false);
+  const isClickable = Boolean(caseStudy.clickUrl);
+
+  const openClickUrl = () => {
+    if (!caseStudy.clickUrl) return;
+    window.open(caseStudy.clickUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!caseStudy.clickUrl || (event.key !== "Enter" && event.key !== " ")) {
+      return;
+    }
+    event.preventDefault();
+    openClickUrl();
+  };
 
   return (
     <article
-      className={`case size-${caseStudy.size} reveal`}
+      className={`case size-${caseStudy.size} reveal${
+        isClickable ? " is-clickable" : ""
+      }`}
+      onClick={openClickUrl}
+      onKeyDown={handleKeyDown}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
+      role={isClickable ? "link" : undefined}
+      tabIndex={isClickable ? 0 : undefined}
     >
       <div className="case-thumb" style={caseStudy.thumbStyle}>
         <div className="placeholder-stripe" />
@@ -842,9 +874,20 @@ function PriceCard({ plan }: { plan: PricePlan }) {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <button className="price-cta" type="button">
-        {plan.cta}
-      </button>
+      {plan.cta === "의뢰 시작" ? (
+        <a
+          className="price-cta"
+          href={requestFormUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {plan.cta}
+        </a>
+      ) : (
+        <a className="price-cta" href="mailto:mk.park@data-sketchers.com">
+          {plan.cta}
+        </a>
+      )}
     </div>
   );
 }
@@ -902,11 +945,16 @@ function FinalCta() {
           </p>
         </div>
         <div className="cta-actions">
-          <button className="pill" type="button">
+          <a
+            className="pill"
+            href={requestFormUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             무료로 의뢰서 작성하기 →
-          </button>
-          <a className="pill ghost" href="#">
-            먼저 상담받기
+          </a>
+          <a className="pill ghost" href="mailto:mk.park@data-sketchers.com">
+            이메일로 먼저 상담받기
           </a>
         </div>
       </div>
